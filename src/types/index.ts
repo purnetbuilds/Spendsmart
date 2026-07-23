@@ -28,6 +28,7 @@ export interface Payment {
 }
 
 export type PlanStatus = "on-track" | "almost-done" | "overdue";
+export type PayoffStrategy = "avalanche" | "snowball";
 
 export interface Plan {
   id: number;
@@ -43,6 +44,8 @@ export interface Plan {
   nextDue: string;
   status: PlanStatus;
   payments: Payment[];
+  extraPayment?: number;
+  interestSaved?: number;
 }
 
 export interface Subscription {
@@ -84,4 +87,19 @@ export interface ScorePoint {
   score: number;
   event: string;
   type: "positive" | "negative" | "neutral" | "recovery";
+}
+
+export interface SimulatorInput {
+  price: number;
+  tenure: number;
+  apr: number;
+}
+
+export interface SimulatorResult {
+  monthlyEMI: number;
+  totalInterest: number;
+  newTotalEMI: number;
+  debtRatio: number;
+  affordable: boolean;
+  recommendation: string;
 }

@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { Home as HomeIcon, BarChart3, CreditCard, Sparkles } from "lucide-react";
-import { Star } from "lucide-react";
+import { Home as HomeIcon, CreditCard, Calendar, Sparkles } from "lucide-react";
+import { PLANS } from "@/lib/data/plans";
 import { USER } from "@/lib/data/user";
+import { formatINR } from "@/lib/utils/format";
 import { DotPattern } from "@/components/ui/dot-pattern";
 
 function getGreeting() {
@@ -15,8 +16,8 @@ function getGreeting() {
 
 const tabs = [
   { label: "Home", href: "/home", icon: HomeIcon },
-  { label: "Spend", href: "/spend", icon: BarChart3 },
-  { label: "BNPL", href: "/bnpl", icon: CreditCard },
+  { label: "Plans", href: "/bnpl", icon: CreditCard },
+  { label: "Calendar", href: "/calendar", icon: Calendar },
   { label: "Advisor", href: "/advisor", icon: Sparkles },
 ];
 
@@ -26,13 +27,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   const isAdvisor = pathname.includes("/advisor");
 
+  const totalEMI = PLANS.reduce((s, p) => s + p.monthlyEMI, 0);
+  const dayMap: Record<string, number> = { "Apr 15": 15, "Apr 20": 20, "Apr 28": 28 };
+  const nextDue = PLANS.slice().sort(
+    (a, b) => (dayMap[a.nextDue] ?? 99) - (dayMap[b.nextDue] ?? 99)
+  )[0];
+
   return (
     <div className="relative flex flex-col min-h-[100dvh] bg-n-950 overflow-hidden">
       <DotPattern className="absolute inset-0 opacity-[0.25] text-white [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_30%,black_100%)]" />
-      {/* Header */}
+
       <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-n-950 border-b border-white/[0.07] px-5 pt-12 pb-5">
         <div className="flex items-center justify-between">
-          {/* Left: avatar + greeting */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/profile")}
@@ -48,20 +54,22 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          {/* Right: credit score badge */}
-          <div className="flex items-center gap-1.5 bg-n-0/10 border border-n-0/20 rounded-full px-3 py-1.5">
-            <Star size={12} className="text-warn-400 fill-warn-400" />
-            <span className="font-display text-sm font-bold text-n-0">
-              {USER.creditScore}
-            </span>
-            <span className="font-body text-xs text-pri-300 font-medium">
-              +{USER.scoreChange}
-            </span>
+          <div className="flex flex-col items-end gap-0.5">
+            <div className="flex items-center gap-1.5 bg-n-0/10 border border-n-0/20 rounded-full px-3 py-1.5">
+              <CreditCard size={11} className="text-pri-400" />
+              <span className="font-display text-sm font-bold text-n-0">
+                {formatINR(totalEMI)}/mo
+              </span>
+            </div>
+            {nextDue && (
+              <p className="font-body text-[10px] text-warn-400 pr-1">
+                Next due {nextDue.nextDue}
+              </p>
+            )}
           </div>
         </div>
       </header>
 
-      {/* Content area */}
       <main
         className={`relative z-10 flex-1 mt-[104px] pb-20 ${
           isAdvisor ? "overflow-hidden" : "overflow-y-auto"
@@ -70,11 +78,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {/* Bottom tab bar */}
       <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-n-950/95 backdrop-blur-md border-t border-white/[0.07]">
         <div className="flex items-center justify-around px-2 py-2">
           {tabs.map(({ label, href, icon: Icon }) => {
-            const isActive = pathname === href;
+            const isActive = pathname === href || (pathname.startsWith(href) && href !== "/home");
             return (
               <button
                 key={href}
