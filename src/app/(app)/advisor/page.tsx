@@ -13,7 +13,7 @@ export default function AdvisorPage() {
   }));
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col flex-1 min-h-0">
       <MessageList messages={messagesWithHandlers} typing={typing} />
       <ChatInput onSend={handleSend} disabled={streaming || typing} />
     </div>

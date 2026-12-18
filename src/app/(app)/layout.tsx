@@ -24,10 +24,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Advisor locks to the viewport so only the messages scroll and the input stays pinned at the bottom.
   const isAdvisor = pathname.includes("/advisor");
 
   return (
-    <div className="relative flex flex-col min-h-[100dvh] bg-n-950 overflow-hidden">
+    <div className={`relative flex flex-col bg-n-950 overflow-hidden ${isAdvisor ? "h-[100dvh]" : "min-h-[100dvh]"}`}>
       <DotPattern className="absolute inset-0 opacity-[0.25] text-white [mask-image:radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_30%,black_100%)]" />
       {/* Header */}
       <header className="fixed top-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-n-950 border-b border-white/[0.07] px-5 pt-12 pb-5">
@@ -64,7 +65,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Content area */}
       <main
         className={`relative z-10 flex-1 mt-[104px] pb-20 ${
-          isAdvisor ? "overflow-hidden" : "overflow-y-auto"
+          isAdvisor ? "overflow-hidden min-h-0 flex flex-col" : "overflow-y-auto"
         }`}
       >
         {children}
