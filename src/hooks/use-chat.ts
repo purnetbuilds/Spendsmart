@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { AI_INIT } from "@/lib/data/ai-responses";
+import { demoReply } from "@/lib/data/demo-replies";
 import type { Message } from "@/types";
 
 let nextId = 1;
@@ -9,13 +10,7 @@ function uid() {
   return nextId++;
 }
 
-/** Map internal Message[] to the shape Anthropic's API expects. */
-function toApiMessages(msgs: Message[]) {
-  return msgs.map((m) => ({
-    role: m.role === "ai" ? ("assistant" as const) : ("user" as const),
-    content: m.text,
-  }));
-}
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -24,7 +19,8 @@ export function useChat() {
 
   // Always-current reference so callbacks can read state without stale closures
   const messagesRef = useRef<Message[]>([]);
-  const abortRef = useRef<AbortController | null>(null);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -47,76 +43,27 @@ export function useChat() {
     setTyping(true);
     setStreaming(true);
 
-    try {
-      abortRef.current?.abort();
-      abortRef.current = new AbortController();
+    // Demo mode: scripted replies, revealed word by word so it still feels like a live stream.
+    const reply = demoReply(userText);
+    await sleep(700 + Math.random() * 400);
+    if (!alive.current) return;
+    setTyping(false);
+    const aiMsgId = uid();
+    setMessages((prev) => [...prev, { id: aiMsgId, role: "ai", text: "" }]);
 
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: toApiMessages(next) }),
-        signal: abortRef.current.signal,
-      });
-
-      if (!res.ok || !res.body) throw new Error(`API error ${res.status}`);
-
-      // First token received — hide typing dots, add empty assistant bubble
-      setTyping(false);
-      const aiMsgId = uid();
-      setMessages((prev) => [...prev, { id: aiMsgId, role: "ai", text: "" }]);
-
-      // Stream SSE from Anthropic SDK
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let fullText = "";
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          const raw = line.slice(6).trim();
-          if (!raw || raw === "[DONE]") continue;
-
-          try {
-            const evt = JSON.parse(raw);
-            if (
-              evt.type === "content_block_delta" &&
-              evt.delta?.type === "text_delta"
-            ) {
-              fullText += evt.delta.text;
-              setMessages((prev) =>
-                prev.map((m) =>
-                  m.id === aiMsgId ? { ...m, text: fullText } : m
-                )
-              );
-            }
-          } catch {
-            // malformed chunk — skip
-          }
-        }
-      }
-    } catch (err) {
-      if ((err as Error).name === "AbortError") return;
-      setTyping(false);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: uid(),
-          role: "ai",
-          text: "Sorry, something went wrong. Please try again.",
-        },
-      ]);
-    } finally {
-      setTyping(false);
-      setStreaming(false);
+    const words = reply.text.split(/(\s+)/);
+    let shown = "";
+    for (let i = 0; i < words.length; i += 3) {
+      shown += words.slice(i, i + 3).join("");
+      const text = shown;
+      setMessages((prev) => prev.map((m) => (m.id === aiMsgId ? { ...m, text } : m)));
+      await sleep(28);
+      if (!alive.current) return;
     }
+    setMessages((prev) =>
+      prev.map((m) => (m.id === aiMsgId ? { ...m, text: reply.text, actions: reply.actions } : m))
+    );
+    setStreaming(false);
   }, [streaming, typing]);
 
   const handleSend = useCallback(
