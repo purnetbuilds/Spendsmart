@@ -26,7 +26,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
+    <div className="min-h-[var(--screen-h)] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
       {/* Back button */}
       <button
         onClick={() => router.back()}

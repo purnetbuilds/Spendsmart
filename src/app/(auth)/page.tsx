@@ -10,7 +10,7 @@ export default function WelcomePage() {
   const router = useRouter();
 
   return (
-    <div className="relative min-h-[100dvh] bg-[#09090b] flex flex-col overflow-hidden">
+    <div className="relative min-h-[var(--screen-h)] bg-[#09090b] flex flex-col overflow-hidden">
       {/* Subtle dot pattern background */}
       <DotPattern className="absolute inset-0 opacity-[0.30] text-white [mask-image:radial-gradient(ellipse_70%_70%_at_50%_30%,transparent_20%,black_100%)]" />
 
@@ -25,7 +25,7 @@ export default function WelcomePage() {
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col flex-1 px-6 pt-16 pb-10">
+      <div className="relative z-10 welcome flex flex-col flex-1 px-6 pt-16 pb-10">
         {/* Logo */}
         <div className="mb-10 animate-fade-up d1">
           <div className="w-14 h-14 rounded-xl bg-pri-500/20 border border-pri-400/30 flex items-center justify-center">

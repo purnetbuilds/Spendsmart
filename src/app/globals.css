@@ -200,3 +200,50 @@ button, [role="button"] {
 .d3 { animation-delay: 0.18s; animation-fill-mode: backwards; }
 .d4 { animation-delay: 0.24s; animation-fill-mode: backwards; }
 .d5 { animation-delay: 0.30s; animation-fill-mode: backwards; }
+
+/* The height every screen fills: the whole window on a phone, the Pixel's screen on a computer. */
+:root { --screen-h: 100dvh; }
+
+/* On a computer the app sits in a Pixel 10 (Frost) on cream. Phones, even turned sideways, never match this. */
+@media (min-width: 640px) and (min-height: 600px), (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --device-h: clamp(560px, 100dvh - 56px, 900px);
+    --device-w: max(352px, var(--device-h) * 72 / 152.8);
+    --rim: 8px;
+    --bezel: 6px;
+    --screen-h: calc(var(--device-h) - 2 * (var(--rim) + var(--bezel)));
+  }
+  body { background: radial-gradient(circle at 50% 42%, #FFFBF2 0%, #F6EEDD 62%, #EFE4CE 100%) fixed; }
+  .device {
+    position: relative; width: var(--device-w); height: var(--device-h); margin: max(28px, (100dvh - var(--device-h)) / 2) auto 28px;
+    padding: var(--bezel); border: var(--rim) solid transparent; border-radius: 60px;
+    background:
+      linear-gradient(#0A0A0A, #0A0A0A) padding-box,
+      linear-gradient(135deg, #EEF1F9 0%, #C9D0E6 24%, #E3E8F5 46%, #B3BCD8 72%, #D4DAED 100%) border-box;
+    box-shadow: 0 50px 90px -20px rgb(72 52 20 / .38), 0 18px 36px -12px rgb(72 52 20 / .24), 0 0 0 1px rgb(60 70 110 / .14);
+  }
+  /* Power and volume buttons. */
+  .device::before {
+    content: ""; position: absolute; right: calc(-1 * var(--rim) - 3px); top: 21%; width: 3px; height: 23%; border-radius: 0 3px 3px 0;
+    background: linear-gradient(#A9B3D1 0 28%, transparent 28% 40%, #A9B3D1 40% 100%);
+  }
+  /* Camera. */
+  .device::after {
+    content: ""; position: absolute; z-index: 60; top: calc(var(--bezel) + 13px); left: 50%; width: 16px; height: 16px; translate: -50% 0;
+    border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1D2233 0 22%, #000 40%); box-shadow: 0 0 0 1px rgb(255 255 255 / .06); pointer-events: none;
+  }
+  /* The transform keeps the app's pinned header and tab bar inside the phone; the clip rounds its corners. */
+  .device-screen { height: 100%; overflow: hidden; border-radius: 46px; background: #09090b; transform: translateZ(0); }
+  .device-scroll { height: 100%; overflow: hidden auto; scrollbar-width: none; }
+  .device-scroll::-webkit-scrollbar { display: none; }
+  /* The welcome screen has to fit without scrolling, so it tightens up on short laptop screens. */
+  .device .welcome { padding-top: 52px; padding-bottom: 28px; }
+  .device .welcome h1 { font-size: 40px; }
+  .device .welcome > :first-child { margin-bottom: clamp(16px, 4dvh, 40px); }
+  .device .welcome > :last-child { margin-top: 20px; }
+  @media (max-height: 780px) {
+    .device .welcome { padding-top: 44px; padding-bottom: 20px; }
+    .device .welcome h1 { font-size: 36px; }
+    .device .welcome > :last-child { margin-top: 12px; }
+  }
+}

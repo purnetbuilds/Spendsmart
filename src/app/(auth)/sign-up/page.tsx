@@ -59,7 +59,7 @@ export default function SignUpPage() {
 
   if (step === "otp") {
     return (
-      <div className="min-h-[100dvh] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
+      <div className="min-h-[var(--screen-h)] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
         <button
           onClick={() => setStep("form")}
           className="mb-5 w-10 h-10 rounded-full border border-white/[0.10] flex items-center justify-center text-white/60 active:scale-95 transition-transform hover:bg-white/[0.05]"
@@ -125,7 +125,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
+    <div className="min-h-[var(--screen-h)] bg-[#09090b] flex flex-col px-6 pt-8 pb-6">
       <button
         onClick={() => router.back()}
         className="mb-5 w-10 h-10 rounded-full border border-white/[0.10] flex items-center justify-center text-white/60 active:scale-95 transition-transform hover:bg-white/[0.05]"

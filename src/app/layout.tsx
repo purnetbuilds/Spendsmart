@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
+import { DeviceFrame } from "@/components/shared/device-frame";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -29,9 +30,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${GeistSans.variable} dark`}>
       <body className="bg-[#09090b]">
-        <div className="max-w-[430px] mx-auto min-h-[100dvh] bg-[#09090b]">
-          {children}
-        </div>
+        <DeviceFrame>
+          <div className="max-w-[430px] mx-auto min-h-[var(--screen-h)] bg-[#09090b]">
+            {children}
+          </div>
+        </DeviceFrame>
       </body>
     </html>
   );
