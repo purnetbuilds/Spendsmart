@@ -1,12 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { SUBS, subTotal, wasteCost } from "@/lib/data/subscriptions";
+import { SUBS, subTotal, wasteCost, wasteSubs } from "@/lib/data/subscriptions";
+import { formatINR } from "@/lib/utils/format";
 import type { Subscription } from "@/types";
-
-function isWaste(sub: Subscription): boolean {
-  return sub.used === 0 || (sub.perUse !== null && sub.perUse > 150);
-}
 
 function getUsageText(sub: Subscription): string {
   if (sub.unit === "on") return "Always on";
@@ -19,7 +16,6 @@ type FilterType = "all" | "low";
 export function SubscriptionsTab() {
   const [filter, setFilter] = useState<FilterType>("all");
 
-  const wasteSubs = SUBS.filter(isWaste);
   const filtered = filter === "all" ? SUBS : wasteSubs;
 
   return (
@@ -27,9 +23,9 @@ export function SubscriptionsTab() {
       {/* Summary row */}
       <div className="grid grid-cols-2 gap-2 mb-3">
         <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4">
-          <p className="font-body text-[11px] text-white/35 mb-1.5 uppercase tracking-wider">Monthly total</p>
+          <p className="font-body text-[11px] text-white/60 mb-1.5 uppercase tracking-wider">Monthly total</p>
           <p className="font-display font-extrabold text-[22px] text-white leading-none">
-            ₹{subTotal}
+            {formatINR(subTotal)}
           </p>
         </div>
         <div
@@ -39,9 +35,9 @@ export function SubscriptionsTab() {
               : "bg-pri-500/10 border-pri-500/20"
           }`}
         >
-          <p className="font-body text-[11px] text-white/35 mb-1.5 uppercase tracking-wider">Can save</p>
+          <p className="font-body text-[11px] text-white/60 mb-1.5 uppercase tracking-wider">Can save a month</p>
           <p className="font-display font-extrabold text-[22px] text-white leading-none">
-            ₹{wasteCost}/mo
+            {formatINR(wasteCost)}
           </p>
         </div>
       </div>
@@ -60,7 +56,7 @@ export function SubscriptionsTab() {
             className={`rounded-full border text-[11px] font-body px-3 py-1.5 transition-colors ${
               filter === key
                 ? "border-pri-500/40 bg-pri-500/10 text-pri-400"
-                : "border-white/[0.10] bg-transparent text-white/40"
+                : "border-white/[0.10] bg-transparent text-white/60"
             }`}
           >
             {label}
@@ -72,7 +68,7 @@ export function SubscriptionsTab() {
       <div>
         {filtered.map((sub) => {
           const Icon = sub.icon;
-          const waste = isWaste(sub);
+          const waste = wasteSubs.includes(sub);
           return (
             <div
               key={sub.id}
@@ -98,14 +94,14 @@ export function SubscriptionsTab() {
                     </span>
                   )}
                 </div>
-                <p className="font-body text-[10px] text-white/35">
+                <p className="font-body text-[10px] text-white/60">
                   {getUsageText(sub)}
                 </p>
               </div>
 
               {/* Cost */}
               <span className="font-display font-bold text-sm text-white/80 ml-auto flex-shrink-0">
-                ₹{sub.cost}
+                {formatINR(sub.cost)}
               </span>
             </div>
           );

@@ -57,8 +57,8 @@ export function ChatBubble({ msg, isLast }: ChatBubbleProps) {
           <div className="w-5 h-5 rounded-full bg-gradient-to-br from-pri-400 to-pri-600 flex items-center justify-center">
             <Sparkles size={10} className="text-white" />
           </div>
-          <span className="font-display text-[10px] font-semibold text-white/30">
-            SpendSmart AI
+          <span className="font-display text-[10px] font-semibold text-white/60">
+            SpendSmart advisor · scripted demo
           </span>
         </div>
       )}
@@ -68,8 +68,8 @@ export function ChatBubble({ msg, isLast }: ChatBubbleProps) {
         className={cn(
           "max-w-[88%] px-4 py-3 font-body text-[13px] leading-relaxed",
           isAI
-            ? "bg-white/[0.07] text-white/70 rounded-[4px_14px_14px_14px] border border-white/[0.07]"
-            : "bg-gradient-to-br from-pri-500 to-pri-700 text-white rounded-[14px_14px_4px_14px]"
+            ? "bg-white/[0.07] text-white/80 rounded-[4px_14px_14px_14px] border border-white/[0.07]"
+            : "bg-gradient-to-br from-pri-700 to-pri-800 text-white rounded-[14px_14px_4px_14px]"
         )}
       >
         {renderText(msg.text, isAI)}
@@ -82,7 +82,7 @@ export function ChatBubble({ msg, isLast }: ChatBubbleProps) {
             <button
               key={action}
               onClick={() => msg.onAction?.(action)}
-              className="rounded-full border border-pri-500/30 bg-pri-500/10 font-body text-[11px] text-pri-400 font-medium px-3 py-1.5"
+              className="rounded-full border border-pri-500/30 bg-pri-500/10 font-body text-[12px] text-pri-400 font-medium px-3.5 min-h-9"
             >
               {action}
             </button>

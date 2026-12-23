@@ -1,0 +1,38 @@
+import type { AdvisorContext } from "@/lib/advisor-replies";
+import { emiSchedule } from "@/lib/utils/money";
+import { CATS, totalBudget, totalSpent } from "./categories";
+import { PLANS } from "./plans";
+import { SUBS, subTotal, wasteCost } from "./subscriptions";
+import { USER } from "./user";
+
+/** The one place money totals come from. Every screen and the advisor read these. */
+const eatingOutCat = CATS.find((c) => c.id === "food")!;
+const shoppingCat = CATS.find((c) => c.id === "shopping")!;
+
+export const SCHEDULE = emiSchedule(PLANS);
+export const TOTAL_EMI = SCHEDULE[0] ?? 0;
+/** Positive when more goes out than comes in. */
+export const SHORTFALL = totalSpent + TOTAL_EMI - USER.income;
+
+export const PAUSE_SHOPPING = shoppingCat.amount;
+export const HALVE_EATING_OUT = eatingOutCat.amount / 2;
+export const MAX_TRIM = PAUSE_SHOPPING + HALVE_EATING_OUT;
+
+/** First month whose EMIs are at their lowest level. */
+export const EASIER_MONTH = SCHEDULE.indexOf(Math.min(...SCHEDULE));
+
+export function advisorContext(today: Date): AdvisorContext {
+  return {
+    today,
+    income: USER.income,
+    spending: totalSpent,
+    budget: totalBudget,
+    schedule: SCHEDULE,
+    shopping: shoppingCat.amount,
+    eatingOut: eatingOutCat.amount,
+    eatingOutPrev: eatingOutCat.prev,
+    subsTotal: subTotal,
+    subsCount: SUBS.length,
+    lowUseTotal: wasteCost,
+  };
+}

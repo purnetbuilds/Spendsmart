@@ -9,10 +9,8 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
-import type { MonthlyTrend } from "@/types";
-
 interface TrendLineProps {
-  data: MonthlyTrend[];
+  data: { m: string; spent: number; budget: number }[];
 }
 
 interface TooltipPayloadItem {
@@ -52,12 +50,12 @@ export function TrendLine({ data }: TrendLineProps) {
           dataKey="m"
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.35)" }}
+          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.6)" }}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.35)" }}
+          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.6)" }}
           tickFormatter={(v) => `${v / 1000}K`}
         />
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.08)" }} />
@@ -74,7 +72,7 @@ export function TrendLine({ data }: TrendLineProps) {
           type="monotone"
           dataKey="budget"
           name="Budget"
-          stroke="#4F46E5"
+          stroke="#818CF8"
           strokeWidth={2}
           strokeDasharray="4 4"
           dot={false}

@@ -1,183 +1,148 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Info, Scale, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
 import { Slider } from "@/components/ui/slider";
+import { useToday } from "@/hooks/use-today";
+import { totalSpent } from "@/lib/data/categories";
+import { MAX_TRIM, SCHEDULE, SHORTFALL } from "@/lib/data/summary";
 import { USER } from "@/lib/data/user";
+import { formatINR } from "@/lib/utils/format";
+import { calcEMI, EMI_SHARE_LIMIT, monthName, purchaseVerdict } from "@/lib/utils/money";
 
 const TENURES = [3, 6, 12] as const;
-type Tenure = (typeof TENURES)[number];
 
-function calcEMI(amount: number, tenure: number): number {
-  const r = 0.14 / 12;
-  return Math.round((amount * r * Math.pow(1 + r, tenure)) / (Math.pow(1 + r, tenure) - 1));
-}
+const TONES = {
+  yes: { card: "border-pri-500/40 bg-pri-500/10", label: "text-pri-400" },
+  wait: { card: "border-ora-500/40 bg-ora-500/10", label: "text-ora-400" },
+  no: { card: "border-err-500/40 bg-err-500/10", label: "text-err-400" },
+};
+
+const pct = (share: number) => `${Math.round(share * 100)}%`;
+const shareColor = (share: number) => (share < EMI_SHARE_LIMIT ? "text-pri-400" : "text-ora-400");
 
 export function CalculatorTab() {
+  const today = useToday();
   const [amount, setAmount] = useState(50000);
-  const [tenure, setTenure] = useState<Tenure>(6);
+  const [tenure, setTenure] = useState<number>(6);
 
-  const emi = useMemo(() => calcEMI(amount, tenure), [amount, tenure]);
-  const totalPayable = emi * tenure;
-  const totalInterest = totalPayable - amount;
-  const interestPct = ((totalInterest / amount) * 100).toFixed(1);
+  if (!today) return null;
 
-  const income = USER.income;
-  const existingEMIs = USER.existingEMIs;
-  const totalEMIs = existingEMIs + emi;
-  const free = income - totalEMIs;
-  const ratio = totalEMIs / income;
+  const emi = calcEMI(amount, tenure);
+  const v = purchaseVerdict({
+    income: USER.income,
+    spending: totalSpent,
+    schedule: SCHEDULE,
+    emi,
+    maxTrim: MAX_TRIM,
+  });
+  const tone = TONES[v.answer];
+  const later = v.month === null ? null : monthName(today, v.month);
 
-  const affordabilityStatus =
-    ratio < 0.4 ? "Comfortable" : ratio < 0.6 ? "Stretched" : "Risky";
-  const affordabilityColor =
-    ratio < 0.4
-      ? "text-pri-400 bg-pri-500/10 border-pri-500/30"
-      : ratio < 0.6
-      ? "text-warn-400 bg-warn-500/10 border-warn-500/30"
-      : "text-err-400 bg-err-500/10 border-err-500/30";
-
-  const newEmiBarColor =
-    ratio < 0.4 ? "bg-pri-500" : ratio < 0.6 ? "bg-warn-400" : "bg-err-400";
-
-  const existingPct = Math.min((existingEMIs / income) * 100, 100);
-  const newEmiPct = Math.min((emi / income) * 100, 100 - existingPct);
-  const freePct = Math.max(100 - existingPct - newEmiPct, 0);
+  const headline =
+    v.answer === "yes" ? "Yes, it fits" : v.answer === "wait" ? `Wait until ${later}` : "No, not on EMI";
+  const reason =
+    SHORTFALL > 0
+      ? `You're already ${formatINR(SHORTFALL)} short this month. This would add ${formatINR(emi)} more.`
+      : `This adds ${formatINR(emi)} a month.`;
 
   return (
     <div>
-      {/* Amount slider */}
+      {/* Price and tenure */}
       <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4 mb-3.5">
         <div className="flex items-center justify-between mb-3">
-          <span className="font-body text-[11px] text-white/35 uppercase tracking-wider">Amount</span>
-          <span className="font-display font-bold text-xl text-pri-400">
-            ₹{amount.toLocaleString("en-IN")}
-          </span>
+          <span className="font-body text-[13px] text-white/70">Price</span>
+          <span className="font-display font-bold text-[22px] text-white">{formatINR(amount)}</span>
         </div>
         <Slider
+          aria-label="Price"
           min={10000}
           max={200000}
           step={5000}
           value={[amount]}
-          onValueChange={(v) => {
-            const val = Array.isArray(v) ? v[0] : v;
-            if (typeof val === "number") setAmount(val);
+          onValueChange={(value) => {
+            const next = Array.isArray(value) ? value[0] : value;
+            if (typeof next === "number") setAmount(next);
           }}
-          className="mb-1"
         />
-        <div className="flex justify-between mt-2">
-          <span className="font-body text-[10px] text-white/25">₹10K</span>
-          <span className="font-body text-[10px] text-white/25">₹2L</span>
-        </div>
-      </div>
-
-      {/* Tenure buttons */}
-      <div className="flex gap-1.5 mb-3.5">
-        {TENURES.map((t) => {
-          const emiForTenure = calcEMI(amount, t);
-          const isActive = tenure === t;
-          return (
+        <p className="font-body text-[13px] text-white/70 mt-4 mb-2">Pay over</p>
+        <div className="grid grid-cols-3 gap-2">
+          {TENURES.map((t) => (
             <button
               key={t}
               onClick={() => setTenure(t)}
-              className={`flex-1 rounded-xl border p-3 text-center transition-colors ${
-                isActive
+              aria-pressed={tenure === t}
+              className={`min-h-11 rounded-lg border font-display text-[13px] font-semibold transition-colors ${
+                tenure === t
                   ? "border-pri-500/40 bg-pri-500/10 text-pri-400"
-                  : "border-white/[0.08] bg-transparent text-white/40"
+                  : "border-white/[0.12] text-white/70"
               }`}
             >
-              <p className="font-display font-semibold text-[13px]">{t}mo</p>
-              <p
-                className={`font-body text-[10px] mt-0.5 ${
-                  isActive ? "text-pri-400/70" : "text-white/25"
-                }`}
-              >
-                ₹{emiForTenure.toLocaleString("en-IN")}/mo
-              </p>
+              {t} months
             </button>
-          );
-        })}
-      </div>
-
-      {/* Breakdown card */}
-      <div className="bg-[#161616] rounded-xl border border-white/[0.07] p-4 mb-3.5">
-        <div className="flex items-center justify-between mb-3">
-          <span className="font-body text-[11px] text-white/35 uppercase tracking-wider">Monthly EMI</span>
-          <span className="font-display font-bold text-lg text-white">
-            ₹{emi.toLocaleString("en-IN")}
-          </span>
-        </div>
-
-        <div className="space-y-2.5">
-          {[
-            { label: "Purchase price", value: `₹${amount.toLocaleString("en-IN")}` },
-            { label: "Interest", value: `₹${totalInterest.toLocaleString("en-IN")}` },
-            { label: "Total payable", value: `₹${totalPayable.toLocaleString("en-IN")}` },
-          ].map(({ label, value }) => (
-            <div key={label} className="flex items-center justify-between">
-              <span className="font-body text-[12px] text-white/40">{label}</span>
-              <span className="font-display font-semibold text-[12px] text-white/75">
-                {value}
-              </span>
-            </div>
           ))}
         </div>
-
-        <div className="flex items-center gap-1.5 mt-3.5 p-2.5 bg-warn-500/10 rounded-lg border border-warn-500/15">
-          <Info size={13} className="text-warn-400 flex-shrink-0" />
-          <span className="font-body text-[11px] text-warn-400">
-            {interestPct}% more than purchase price
-          </span>
-        </div>
       </div>
 
-      {/* Affordability bar */}
-      <div className="bg-[#161616] rounded-xl border border-white/[0.07] p-4 mb-3.5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-1.5">
-            <Scale size={14} className="text-white/35" />
-            <span className="font-body text-[12px] text-white/50">Affordability</span>
-          </div>
-          <span
-            className={`font-body text-[10px] font-medium px-2 py-0.5 rounded-full border ${affordabilityColor}`}
+      {/* The answer */}
+      <div aria-live="polite" className={`rounded-xl border p-4 mb-3.5 ${tone.card}`}>
+        <p className={`font-body text-[12px] ${tone.label}`}>Our answer</p>
+        <p className="font-display font-extrabold text-[30px] leading-tight tracking-tight text-white">
+          {headline}
+        </p>
+        <p className="font-body text-[13px] text-white/80 mt-1">{reason}</p>
+      </div>
+
+      {/* Why */}
+      <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4 mb-3.5">
+        <h2 className="font-display font-semibold text-[15px] text-white mb-2">
+          EMIs as a share of income
+        </h2>
+        <dl className="space-y-1.5 font-body text-[13px]">
+          {[
+            ["Today", v.shareNow],
+            ["If you buy now", v.shareIfNow],
+            ...(v.answer === "yes"
+              ? []
+              : [[later ? `If you buy in ${later}` : "After your current plans end", v.shareLater] as const]),
+          ].map(([label, share]) => (
+            <div key={label} className="flex justify-between">
+              <dt className="text-white/70">{label}</dt>
+              <dd className={`font-semibold ${shareColor(Number(share))}`}>{pct(Number(share))}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="font-body text-[12px] text-white/60 mt-2.5">
+          We aim to keep this under {pct(EMI_SHARE_LIMIT)}.
+        </p>
+      </div>
+
+      {/* What to do */}
+      {v.answer !== "yes" && (
+        <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4 mb-3.5">
+          <h2 className="font-display font-semibold text-[15px] text-white">
+            {later ? `To make ${later} work` : "What to do instead"}
+          </h2>
+          <p className="font-body text-[13px] text-white/70 mt-1">
+            {!later
+              ? "Close the monthly gap first, then save towards it or pick something cheaper."
+              : v.trim > 0
+              ? `Trim about ${formatINR(Math.ceil(v.trim / 100) * 100)} a month from spending first.`
+              : "Keep spending where it is and add no other EMI."}
+          </p>
+          <Link
+            href="/advisor?ask=gap"
+            className="mt-3.5 flex items-center justify-center min-h-11 rounded-lg bg-pri-500 text-n-950 font-display font-bold text-[14px] active:scale-[0.98] transition-transform"
           >
-            {affordabilityStatus}
-          </span>
+            See the plan
+          </Link>
         </div>
+      )}
 
-        {/* Stacked bar */}
-        <div className="h-2 rounded-full overflow-hidden flex mb-2.5">
-          <div
-            className="bg-acc-400/60 transition-all"
-            style={{ width: `${existingPct}%` }}
-          />
-          <div
-            className={`${newEmiBarColor} transition-all`}
-            style={{ width: `${newEmiPct}%` }}
-          />
-          <div
-            className="bg-white/[0.06] flex-1 transition-all"
-            style={{ width: `${freePct}%` }}
-          />
-        </div>
-
-        <div className="flex items-center justify-between">
-          <span className="font-body text-[10px] text-white/30">
-            Income: ₹{(income / 1000).toFixed(0)}K
-          </span>
-          <span className="font-body text-[10px] text-white/30">
-            Free: ₹{(free / 1000).toFixed(1)}K
-          </span>
-        </div>
-      </div>
-
-      {/* Qualify note */}
-      <div className="flex items-center gap-2 bg-pri-500/10 rounded-xl border border-pri-500/20 p-3">
-        <CheckCircle2 size={15} className="text-pri-400 flex-shrink-0" />
-        <span className="font-body text-[12px] text-pri-400">
-          You qualify based on score of {USER.creditScore}
-        </span>
-      </div>
+      <p className="font-body text-[12px] text-white/60 leading-relaxed px-1">
+        {formatINR(emi)} a month, {formatINR(emi * tenure - amount)} interest in total at 14%. Demo
+        guidance, not financial advice.
+      </p>
     </div>
   );
 }

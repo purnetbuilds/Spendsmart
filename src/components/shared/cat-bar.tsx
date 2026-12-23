@@ -59,12 +59,14 @@ export function CatBar({ cat }: CatBarProps) {
           </div>
 
           {/* Budget text */}
-          <span className="font-body text-[10px] text-white/30 flex-shrink-0">
-            /{(cat.budget / 1000).toFixed(0)}K
+          <span className="font-body text-[10px] text-white/60 flex-shrink-0">
+            of {formatINR(cat.budget)}
           </span>
 
           {/* MoM arrow */}
+          {diff !== 0 && (
           <span
+            aria-label={`${isUp ? "Up" : "Down"} ${formatINR(Math.abs(diff))} from last month`}
             className={`flex items-center text-[11px] flex-shrink-0 ${
               isUp ? "text-err-400" : "text-pri-400"
             }`}
@@ -72,6 +74,7 @@ export function CatBar({ cat }: CatBarProps) {
             {isUp ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
             ₹{Math.abs(diff / 1000).toFixed(1)}K
           </span>
+          )}
         </div>
       </div>
     </div>

@@ -5,10 +5,16 @@ import { Star, Award, ShieldCheck } from "lucide-react";
 import { PlanCard } from "@/components/shared/plan-card";
 import { PLANS } from "@/lib/data/plans";
 import { USER } from "@/lib/data/user";
-import { formatINR } from "@/lib/utils/format";
+import { useToday } from "@/hooks/use-today";
+import { planNow } from "@/lib/utils/money";
 
 export function PlansTab() {
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const today = useToday();
+  if (!today) return null;
+
+  const made = PLANS.reduce((sum, p) => sum + planNow(p, today).paid, 0);
+  const late = PLANS.reduce((sum, p) => sum + p.latePayments.length, 0);
 
   return (
     <div>
@@ -18,27 +24,27 @@ export function PlansTab() {
         <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4">
           <div className="flex items-center gap-1 mb-1.5">
             <Star size={13} className="text-warn-400 fill-warn-400" />
-            <span className="font-body text-[11px] text-white/35 uppercase tracking-wider">Score</span>
+            <span className="font-body text-[11px] text-white/60 uppercase tracking-wider">Score</span>
           </div>
           <p className="font-display font-bold text-[22px] text-white leading-none">
             {USER.creditScore}
           </p>
-          <p className="font-body text-[10px] text-pri-400 mt-1">
-            +{USER.scoreChange} this month
+          <p className={`font-body text-[11px] mt-1 ${USER.scoreChange < 0 ? "text-ora-400" : "text-pri-400"}`}>
+            {USER.scoreChange < 0 ? "Down" : "Up"} {Math.abs(USER.scoreChange)} this month
           </p>
         </div>
 
-        {/* On-time streak */}
-        <div className="rounded-xl border border-pri-500/20 bg-pri-500/10 p-4">
+        {/* Payment record */}
+        <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4">
           <div className="flex items-center gap-1 mb-1.5">
             <Award size={13} className="text-pri-400" />
-            <span className="font-body text-[11px] text-white/35 uppercase tracking-wider">Streak</span>
+            <span className="font-body text-[11px] text-white/60 uppercase tracking-wider">On time</span>
           </div>
           <p className="font-display font-bold text-[22px] text-white leading-none">
-            {USER.onTimeStreak}
+            {made - late} of {made}
           </p>
-          <p className="font-body text-[10px] text-pri-400 mt-1">
-            Saved {formatINR(USER.savedViaGoodBehavior)}
+          <p className={`font-body text-[11px] mt-1 ${late ? "text-ora-400" : "text-pri-400"}`}>
+            {late ? `${late} late ${late === 1 ? "payment" : "payments"}` : "No late payments"}
           </p>
         </div>
       </div>
@@ -49,6 +55,7 @@ export function PlansTab() {
           <PlanCard
             key={p.id}
             plan={p}
+            today={today}
             expanded={expandedId === p.id}
             onToggle={() => setExpandedId(expandedId === p.id ? null : p.id)}
           />
@@ -63,8 +70,8 @@ export function PlansTab() {
             Our commitment
           </span>
         </div>
-        <p className="font-body text-[12px] text-white/35 leading-relaxed">
-          All fees shown upfront. We&apos;ll never encourage borrowing more than you can repay.
+        <p className="font-body text-[12px] text-white/60 leading-relaxed">
+          Costs shown upfront. If a new EMI doesn&apos;t fit your month, we&apos;ll tell you.
         </p>
       </div>
     </div>

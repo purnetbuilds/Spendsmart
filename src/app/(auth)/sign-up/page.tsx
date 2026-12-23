@@ -77,7 +77,7 @@ export default function SignUpPage() {
         <h1 className="font-display text-2xl font-bold text-white text-center mb-2">
           Check your email
         </h1>
-        <p className="font-body text-sm text-white/40 text-center mb-8">
+        <p className="font-body text-sm text-white/60 text-center mb-8">
           We sent a code to{" "}
           <span className="font-semibold text-white/70">{email}</span>
         </p>
@@ -109,14 +109,14 @@ export default function SignUpPage() {
             <button
               type="submit"
               disabled={otp.length !== 6 || otpLoading}
-              className="w-full py-4 rounded-xl font-body font-semibold text-base bg-white/[0.05] text-white/25 cursor-not-allowed transition-all"
+              className="w-full py-4 rounded-xl font-body font-semibold text-base bg-white/[0.05] text-white/60 cursor-not-allowed transition-all"
             >
               {otpLoading ? "Verifying..." : "Verify & Continue"}
             </button>
           )}
         </form>
 
-        <p className="font-body text-sm text-white/40 text-center mt-8">
+        <p className="font-body text-sm text-white/60 text-center mt-8">
           Didn&apos;t receive it?{" "}
           <button className="text-pri-400 font-medium">Resend</button>
         </p>
@@ -136,7 +136,7 @@ export default function SignUpPage() {
       <h1 className="font-display text-3xl font-bold text-white mb-1">
         Create account
       </h1>
-      <p className="font-body text-sm text-white/40 mb-6">
+      <p className="font-body text-sm text-white/60 mb-6">
         Start your financial journey with SpendSmart
       </p>
 
@@ -153,50 +153,50 @@ export default function SignUpPage() {
 
       <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 h-px bg-white/[0.08]" />
-        <span className="font-body text-xs text-white/20">or</span>
+        <span className="font-body text-xs text-white/60">or</span>
         <div className="flex-1 h-px bg-white/[0.08]" />
       </div>
 
       <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
         {/* Name */}
         <div className="relative">
-          <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+          <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
           <input
             type="text"
             placeholder="Full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-pri-400/60 transition-colors"
+            className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/60 focus:outline-none focus:border-pri-400/60 transition-colors"
           />
         </div>
 
         {/* Email */}
         <div className="relative">
-          <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+          <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
           <input
             type="email"
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-pri-400/60 transition-colors"
+            className="w-full pl-11 pr-4 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/60 focus:outline-none focus:border-pri-400/60 transition-colors"
           />
         </div>
 
         {/* Password */}
         <div className="flex flex-col gap-2">
           <div className="relative">
-            <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/30" />
+            <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/60" />
             <input
               type={showPassword ? "text" : "password"}
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-pri-400/60 transition-colors"
+              className="w-full pl-11 pr-12 py-3.5 rounded-xl border border-white/[0.10] bg-white/[0.05] font-body text-sm text-white placeholder:text-white/60 focus:outline-none focus:border-pri-400/60 transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowPassword((p) => !p)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 active:text-white/60"
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/60 active:text-white/60"
             >
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -233,7 +233,7 @@ export default function SignUpPage() {
               </svg>
             )}
           </div>
-          <span className="font-body text-xs text-white/40 leading-relaxed">
+          <span className="font-body text-xs text-white/60 leading-relaxed">
             I agree to the{" "}
             <span className="text-pri-400 font-medium">Terms of Service</span>{" "}
             and{" "}
@@ -255,14 +255,14 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={!isFilled || loading}
-            className="w-full py-4 rounded-xl font-body font-semibold text-base bg-white/[0.05] text-white/25 cursor-not-allowed transition-all mt-2"
+            className="w-full py-4 rounded-xl font-body font-semibold text-base bg-white/[0.05] text-white/60 cursor-not-allowed transition-all mt-2"
           >
             {loading ? "Creating account..." : "Create Account"}
           </button>
         )}
       </form>
 
-      <p className="font-body text-sm text-white/40 text-center mt-8">
+      <p className="font-body text-sm text-white/60 text-center mt-8">
         Already have an account?{" "}
         <button
           onClick={() => router.push("/sign-in")}

@@ -12,19 +12,19 @@ export default function SpendPage() {
         <TabsList className="w-full bg-white/[0.06] rounded-lg p-1 mb-3.5">
           <TabsTrigger
             value="cats"
-            className="flex-1 py-1.5 text-[12px] font-body text-white/35 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
+            className="flex-1 py-1.5 text-[12px] font-body text-white/60 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
           >
             Categories
           </TabsTrigger>
           <TabsTrigger
             value="subs"
-            className="flex-1 py-1.5 text-[12px] font-body text-white/35 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
+            className="flex-1 py-1.5 text-[12px] font-body text-white/60 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
           >
             Subscriptions
           </TabsTrigger>
           <TabsTrigger
             value="trends"
-            className="flex-1 py-1.5 text-[12px] font-body text-white/35 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
+            className="flex-1 py-1.5 text-[12px] font-body text-white/60 rounded-md data-[active]:bg-white/[0.10] data-[active]:text-white data-[active]:font-semibold"
           >
             Trends
           </TabsTrigger>

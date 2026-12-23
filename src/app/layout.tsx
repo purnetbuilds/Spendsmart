@@ -6,18 +6,18 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://spendsmart-pink.vercel.app"),
   title: "SpendSmart",
-  description: "Track spending, manage BNPL plans, get AI insights — built for India.",
+  description: "See your real monthly gap, when your EMIs end, and what to do next.",
   openGraph: {
     type: "website",
     url: "/",
     title: "SpendSmart — Money that makes sense",
-    description: "Track spending, manage BNPL plans, get AI insights — built for India.",
+    description: "See your real monthly gap, when your EMIs end, and what to do next.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "SpendSmart — Money that makes sense" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "SpendSmart — Money that makes sense",
-    description: "Track spending, manage BNPL plans, get AI insights — built for India.",
+    description: "See your real monthly gap, when your EMIs end, and what to do next.",
     images: ["/og-image.png"],
   },
 };

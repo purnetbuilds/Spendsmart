@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Home as HomeIcon, BarChart3, CreditCard, Sparkles } from "lucide-react";
 import { Star } from "lucide-react";
@@ -13,6 +14,8 @@ function getGreeting() {
   return "Good evening";
 }
 
+const subscribe = () => () => {};
+
 const tabs = [
   { label: "Home", href: "/home", icon: HomeIcon },
   { label: "Spend", href: "/spend", icon: BarChart3 },
@@ -23,6 +26,8 @@ const tabs = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  // Read in the browser, so the greeting is not frozen at build time.
+  const greeting = useSyncExternalStore(subscribe, getGreeting, () => "Hello");
 
   // Advisor locks to the viewport so only the messages scroll and the input stays pinned at the bottom.
   const isAdvisor = pathname.includes("/advisor");
@@ -37,12 +42,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => router.push("/profile")}
+              aria-label="Open profile"
               className="w-10 h-10 rounded-full overflow-hidden shadow-md active:scale-95 transition-transform"
             >
               <img src="/profile.jpg" alt={USER.name} className="w-full h-full object-cover" />
             </button>
             <div>
-              <p className="font-body text-xs text-n-0/50">{getGreeting()}</p>
+              <p className="font-body text-xs text-n-0/60">{greeting}</p>
               <p className="font-display text-base font-bold text-n-0 leading-tight">
                 {USER.name}
               </p>
@@ -50,13 +56,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Right: credit score badge */}
-          <div className="flex items-center gap-1.5 bg-n-0/10 border border-n-0/20 rounded-full px-3 py-1.5">
+          <div aria-label={`Credit score ${USER.creditScore}, ${USER.scoreChange < 0 ? "down" : "up"} ${Math.abs(USER.scoreChange)} this month`} role="img" className="flex items-center gap-1.5 bg-n-0/10 border border-n-0/20 rounded-full px-3 py-1.5">
             <Star size={12} className="text-warn-400 fill-warn-400" />
             <span className="font-display text-sm font-bold text-n-0">
               {USER.creditScore}
             </span>
-            <span className="font-body text-xs text-pri-300 font-medium">
-              +{USER.scoreChange}
+            <span className={`font-body text-xs font-medium ${USER.scoreChange < 0 ? "text-ora-400" : "text-pri-300"}`}>
+              {USER.scoreChange > 0 ? "+" : "−"}{Math.abs(USER.scoreChange)}
             </span>
           </div>
         </div>
@@ -79,6 +85,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             return (
               <button
                 key={href}
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => router.push(href)}
                 className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl active:scale-95 transition-all duration-200 ${
                   isActive ? "bg-white/[0.08]" : "hover:bg-white/[0.04]"
@@ -87,11 +94,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <Icon
                   size={22}
                   strokeWidth={isActive ? 2.5 : 2}
-                  className={isActive ? "text-pri-400" : "text-white/30"}
+                  className={isActive ? "text-pri-400" : "text-white/60"}
                 />
                 <span
                   className={`font-body text-[10px] font-medium ${
-                    isActive ? "text-pri-400" : "text-white/30"
+                    isActive ? "text-pri-400" : "text-white/60"
                   }`}
                 >
                   {label}

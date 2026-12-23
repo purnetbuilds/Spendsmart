@@ -1,23 +1,26 @@
 "use client";
 
 import { CheckCircle2, AlertTriangle, ChevronDown, Zap } from "lucide-react";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { Plan } from "@/types";
 import { formatINR } from "@/lib/utils/format";
+import { planNow } from "@/lib/utils/money";
 
 interface PlanCardProps {
   plan: Plan;
+  today: Date;
   expanded: boolean;
   onToggle: () => void;
 }
 
 const CIRCUMFERENCE = 100.5;
 
-export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
-  const pct = Math.round((plan.paid / plan.tenure) * 100);
-  const remaining = plan.tenure - plan.paid;
-  const hasMissed = plan.payments.some((p) => !p.ok);
-  const strokeColor = hasMissed ? "#FBBF24" : "#10B981";
+export function PlanCard({ plan, today, expanded, onToggle }: PlanCardProps) {
+  const { paid, remaining } = planNow(plan, today);
+  const pct = Math.round((paid / plan.tenure) * 100);
+  const lateCount = plan.latePayments.length;
+  const strokeColor = lateCount > 0 ? "#FBBF24" : "#10B981";
   const dashOffset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
 
   return (
@@ -30,6 +33,7 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
       {/* Header button */}
       <button
         onClick={onToggle}
+        aria-expanded={expanded}
         className="w-full flex items-center gap-3 p-4 text-left"
       >
         {/* Emoji */}
@@ -42,8 +46,9 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
           <p className="font-display font-semibold text-sm text-white/85 truncate">
             {plan.product}
           </p>
-          <p className="font-body text-[11px] text-white/40">
-            {formatINR(plan.monthlyEMI)}/mo · {remaining} left
+          <p className="font-body text-[11px] text-white/60">
+            {formatINR(plan.monthlyEMI)}/mo · {remaining === 0 ? "paid off" : `${remaining} left`}
+            {lateCount > 0 && <span className="text-warn-400"> · {lateCount} late</span>}
           </p>
         </div>
 
@@ -87,7 +92,7 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
         <ChevronDown
           size={16}
           className={cn(
-            "text-white/30 flex-shrink-0 transition-transform duration-300",
+            "text-white/60 flex-shrink-0 transition-transform duration-300",
             expanded && "rotate-180"
           )}
         />
@@ -111,7 +116,7 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
               },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
-                <p className="font-body text-[10px] text-white/30 mb-0.5">
+                <p className="font-body text-[10px] text-white/60 mb-0.5">
                   {stat.label}
                 </p>
                 <p className="font-display font-semibold text-[11px] text-white/75">
@@ -122,24 +127,28 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
           </div>
 
           {/* Payments */}
-          <p className="font-body text-[10px] text-white/30 mb-1.5">Payments</p>
+          <p className="font-body text-[10px] text-white/60 mb-1.5">Payments</p>
           <div className="flex gap-1 flex-wrap mb-4">
-            {plan.payments.map((payment, i) => (
-              <div
-                key={i}
-                className={cn(
-                  "w-6 h-6 rounded-full flex items-center justify-center",
-                  payment.ok ? "bg-pri-500/15" : "bg-warn-500/15"
-                )}
-                title={payment.m}
-              >
-                {payment.ok ? (
-                  <CheckCircle2 size={12} className="text-pri-400" />
-                ) : (
-                  <AlertTriangle size={12} className="text-warn-400" />
-                )}
-              </div>
-            ))}
+            {Array.from({ length: paid }).map((_, i) => {
+              const isLate = plan.latePayments.includes(i);
+              return (
+                <div
+                  key={i}
+                  role="img"
+                  aria-label={`Payment ${i + 1}: ${isLate ? "late" : "on time"}`}
+                  className={cn(
+                    "w-6 h-6 rounded-full flex items-center justify-center",
+                    isLate ? "bg-warn-500/15" : "bg-pri-500/15"
+                  )}
+                >
+                  {isLate ? (
+                    <AlertTriangle size={12} className="text-warn-400" />
+                  ) : (
+                    <CheckCircle2 size={12} className="text-pri-400" />
+                  )}
+                </div>
+              );
+            })}
             {Array.from({ length: remaining }).map((_, i) => (
               <div
                 key={`rem-${i}`}
@@ -148,16 +157,15 @@ export function PlanCard({ plan, expanded, onToggle }: PlanCardProps) {
             ))}
           </div>
 
-          {/* Bottom row */}
-          <div className="flex items-center justify-between">
-            <span className="font-body text-[11px] text-pri-400 bg-pri-500/10 border border-pri-500/20 rounded-full px-2.5 py-1">
-              +2 pts/on-time payment
-            </span>
-            <button className="flex items-center gap-1 font-body text-[11px] font-medium text-pri-400 bg-pri-500/10 border border-pri-500/20 rounded-full px-3 py-1.5">
-              <Zap size={11} className="text-pri-400" />
-              Pay early
-            </button>
-          </div>
+          {remaining > 0 && (
+            <Link
+              href="/advisor?ask=early"
+              className="flex items-center justify-center gap-1.5 min-h-11 font-body text-[13px] font-medium text-pri-400 bg-pri-500/10 border border-pri-500/20 rounded-lg"
+            >
+              <Zap size={13} className="text-pri-400" />
+              Should I pay early?
+            </Link>
+          )}
         </div>
       )}
     </div>

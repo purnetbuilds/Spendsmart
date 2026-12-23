@@ -6,10 +6,7 @@ export interface User {
   scoreChange: number;
   creditLimit: number;
   creditUsed: number;
-  onTimeStreak: number;
-  savedViaGoodBehavior: number;
   income: number;
-  existingEMIs: number;
 }
 
 export interface Category {
@@ -22,13 +19,6 @@ export interface Category {
   prev: number;
 }
 
-export interface Payment {
-  m: string;
-  ok: boolean;
-}
-
-export type PlanStatus = "on-track" | "almost-done" | "overdue";
-
 export interface Plan {
   id: number;
   product: string;
@@ -39,10 +29,12 @@ export interface Plan {
   monthlyEMI: number;
   apr: number;
   totalInterest: number;
+  /** Payments made before this month. */
   paid: number;
-  nextDue: string;
-  status: PlanStatus;
-  payments: Payment[];
+  /** Day of the month the EMI is due. */
+  dueDay: number;
+  /** Which past payments were late, counting from 0. */
+  latePayments: number[];
 }
 
 export interface Subscription {
@@ -57,7 +49,8 @@ export interface Subscription {
 }
 
 export interface MonthlyTrend {
-  m: string;
+  /** Months from now: 0 is this month, -1 last month. */
+  offset: number;
   spent: number;
   budget: number;
 }

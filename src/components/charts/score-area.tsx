@@ -91,12 +91,12 @@ export function ScoreArea({ data, baseScore, scoreChange }: ScoreAreaProps) {
           dataKey="month"
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.35)" }}
+          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.6)" }}
         />
         <YAxis
           axisLine={false}
           tickLine={false}
-          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.35)" }}
+          tick={{ fontSize: 10, fill: "rgba(255,255,255,0.6)" }}
           domain={["dataMin - 15", "dataMax + 10"]}
         />
         <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.08)" }} />

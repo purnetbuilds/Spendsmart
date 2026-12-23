@@ -13,5 +13,6 @@ export const SUBS: Subscription[] = [
 ];
 
 export const subTotal  = SUBS.reduce((s, x) => s + x.cost, 0);
-export const wasteSubs = SUBS.filter(s => s.used === 0 || (s.perUse !== null && s.perUse > 150));
+/** Barely used: opened three times or fewer, or under three hours, this month. */
+export const wasteSubs = SUBS.filter(s => s.used !== null && s.used <= 3);
 export const wasteCost = wasteSubs.reduce((s, x) => s + x.cost, 0);

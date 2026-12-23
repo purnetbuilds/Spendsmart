@@ -1,7 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useToday } from "@/hooks/use-today";
+import { PLANS } from "@/lib/data/plans";
+import { SCHEDULE, TOTAL_EMI } from "@/lib/data/summary";
 import { USER } from "@/lib/data/user";
+import { formatINR } from "@/lib/utils/format";
+import { monthName } from "@/lib/utils/money";
 import {
   Star,
   User,
@@ -59,6 +64,7 @@ const menuSections: MenuSection[] = [
 
 export default function ProfilePage() {
   const router = useRouter();
+  const today = useToday();
 
   return (
     <div className="pb-6">
@@ -67,6 +73,7 @@ export default function ProfilePage() {
         {/* Back button */}
         <button
           onClick={() => router.back()}
+          aria-label="Back"
           className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center mb-4 hover:bg-white/20 transition-colors"
         >
           <ArrowLeft size={16} className="text-white" />
@@ -78,7 +85,7 @@ export default function ProfilePage() {
             <div className="w-[68px] h-[68px] rounded-full overflow-hidden bg-white shadow-lg">
               <img src={AVATAR_URL} alt={USER.name} className="w-full h-full object-cover" />
             </div>
-            <button className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center hover:bg-n-50 transition-colors">
+            <button aria-label="Change photo" className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center hover:bg-n-50 transition-colors">
               <Camera size={12} className="text-n-600" />
             </button>
           </div>
@@ -88,8 +95,7 @@ export default function ProfilePage() {
 
           <div className="flex items-center gap-1.5 bg-warn-400/20 border border-warn-400/30 rounded-full px-3 py-1">
             <Star size={12} className="text-warn-400 fill-warn-400" />
-            <span className="font-body text-[11px] text-warn-300 font-medium">Gold member</span>
-            <span className="font-body text-[11px] text-white/50 mx-1">·</span>
+            <span className="font-body text-[11px] text-warn-300 font-medium">Credit score</span>
             <span className="font-display font-bold text-[12px] text-white">{USER.creditScore}</span>
           </div>
         </div>
@@ -97,27 +103,23 @@ export default function ProfilePage() {
 
       {/* Stats cards — overlapping the header */}
       <div className="grid grid-cols-3 gap-2.5 -mt-5 mx-4 relative z-10 mb-5">
-        <div className="bg-[#161616] rounded-xl p-3 border border-white/[0.07] text-center">
-          <p className="font-display font-bold text-[16px] text-white">{USER.onTimeStreak}</p>
-          <p className="font-body text-[10px] text-white/35 leading-tight mt-0.5">On-time streak</p>
-        </div>
-        <div className="bg-[#161616] rounded-xl p-3 border border-white/[0.07] text-center">
-          <p className="font-display font-bold text-[16px] text-white">
-            ₹{(USER.savedViaGoodBehavior / 1000).toFixed(1)}K
-          </p>
-          <p className="font-body text-[10px] text-white/35 leading-tight mt-0.5">Saved</p>
-        </div>
-        <div className="bg-[#161616] rounded-xl p-3 border border-white/[0.07] text-center">
-          <p className="font-display font-bold text-[14px] text-white">Oct &apos;25</p>
-          <p className="font-body text-[10px] text-white/35 leading-tight mt-0.5">Member since</p>
-        </div>
+        {[
+          [formatINR(TOTAL_EMI), "EMIs this month"],
+          [String(PLANS.length), "EMI plans"],
+          [today ? monthName(today, SCHEDULE.length - 1, "short") : "", "Last EMI"],
+        ].map(([value, label]) => (
+          <div key={label} className="bg-[#161616] rounded-xl p-3 border border-white/[0.07] text-center">
+            <p className="font-display font-bold text-[16px] text-white min-h-6">{value}</p>
+            <p className="font-body text-[11px] text-white/60 leading-tight mt-0.5">{label}</p>
+          </div>
+        ))}
       </div>
 
       {/* Menu sections */}
       <div className="mx-4 space-y-4">
         {menuSections.map((section) => (
           <div key={section.title}>
-            <p className="font-body text-[10px] font-semibold text-white/30 uppercase tracking-widest mb-2">
+            <p className="font-body text-[10px] font-semibold text-white/60 uppercase tracking-widest mb-2">
               {section.title}
             </p>
             <div className="bg-[#161616] rounded-xl border border-white/[0.07] overflow-hidden">
@@ -131,13 +133,13 @@ export default function ProfilePage() {
                     }`}
                   >
                     <div className="w-8 h-8 rounded-lg bg-white/[0.07] flex items-center justify-center flex-shrink-0">
-                      <Icon size={15} className="text-white/50" />
+                      <Icon size={15} className="text-white/60" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-display font-medium text-[13px] text-white/80">{item.label}</p>
-                      <p className="font-body text-[11px] text-white/35">{item.sub}</p>
+                      <p className="font-body text-[11px] text-white/60">{item.sub}</p>
                     </div>
-                    <ChevronRight size={15} className="text-white/20 flex-shrink-0" />
+                    <ChevronRight size={15} className="text-white/60 flex-shrink-0" />
                   </button>
                 );
               })}
@@ -155,8 +157,8 @@ export default function ProfilePage() {
         </button>
 
         {/* Version footer */}
-        <p className="text-center font-body text-[10px] text-white/20 pt-1">
-          SpendSmart v1.0 · Made with care in India
+        <p className="text-center font-body text-[10px] text-white/60 pt-1">
+          SpendSmart · Portfolio demo with sample data
         </p>
       </div>
     </div>

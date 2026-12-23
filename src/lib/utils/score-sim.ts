@@ -13,12 +13,12 @@ export function simScore(
 
   for (let i = 1; i <= tenure; i++) {
     if (scenario === "on-time") {
-      s += Math.round(2 + Math.random() * 1.5);
+      s += i % 2 ? 3 : 2;
       pts.push({ month: `M${i}`, score: Math.min(s, 900), event: "On time", type: "positive" });
     } else if (scenario === "early") {
       const cutoff = Math.ceil(tenure * 0.6);
       if (i <= cutoff) {
-        s += Math.round(3 + Math.random() * 1.5);
+        s += i % 2 ? 4 : 3;
         const isClosing = i === cutoff;
         if (isClosing) s += 5;
         pts.push({ month: `M${i}`, score: Math.min(s, 900), event: isClosing ? "Closed early! +5" : "On time", type: "positive" });
@@ -27,10 +27,10 @@ export function simScore(
       }
     } else if (scenario === "miss") {
       if (i === 3) {
-        s -= Math.round(22 + Math.random() * 8);
+        s -= 25;
         pts.push({ month: `M${i}`, score: Math.max(s, 300), event: "Missed! ~-25", type: "negative" });
       } else {
-        s += Math.round(i > 3 && i <= 6 ? 1.5 : 2 + Math.random());
+        s += 2;
         pts.push({ month: `M${i}`, score: Math.min(s, 900), event: i < 3 ? "On time" : i <= 6 ? "Recovery" : "Rebuilding", type: i < 3 ? "positive" : "recovery" });
       }
     } else {
@@ -45,7 +45,7 @@ export function simScore(
         s -= 35;
         pts.push({ month: `M${i}`, score: Math.max(s, 300), event: "2nd miss", type: "negative" });
       } else {
-        s -= Math.round(5 + Math.random() * 3);
+        s -= 6;
         pts.push({ month: `M${i}`, score: Math.max(s, 300), event: "Default", type: "negative" });
       }
     }

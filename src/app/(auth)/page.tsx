@@ -57,17 +57,16 @@ export default function WelcomePage() {
           <h1 className="font-display text-5xl font-bold text-white leading-tight mb-4">
             <TextEffect per="word" delay={0.1}>Money that makes sense</TextEffect>
           </h1>
-          <p className="font-body text-base text-white/50 leading-relaxed max-w-xs">
-            Track spending, manage BNPL plans, get AI insights — all in one app
-            built for India.
+          <p className="font-body text-base text-white/60 leading-relaxed max-w-xs">
+            See your real monthly gap, when your EMIs end, and what to do next.
           </p>
 
-          {/* Trust badges */}
+          {/* What this is */}
           <div className="flex flex-wrap gap-2 mt-8 animate-fade-up d3">
             {[
-              "RBI Compliant",
-              "Bank-grade Security",
-              "10M+ Users",
+              "Portfolio demo",
+              "Sample data",
+              "No bank account needed",
             ].map((badge) => (
               <span
                 key={badge}
