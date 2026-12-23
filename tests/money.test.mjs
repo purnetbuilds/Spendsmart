@@ -53,6 +53,14 @@ test("prices are read from everyday wording", () => {
   assert.equal(parsePrice("a 40k phone"), 40000);
   assert.equal(parsePrice("1.5 lakh bike"), 150000);
   assert.equal(parsePrice("iPhone 16"), null);
+  assert.equal(parsePrice("a 2 crore house"), 20000000);
+  assert.equal(parsePrice("a laptop for 50 thousand"), 50000);
+  assert.equal(parsePrice("₹800 headphones"), 800);
+  assert.equal(parsePrice("800 rupees"), 800);
+  assert.equal(parsePrice("an iPhone 16 for Rs.80000"), 80000);
+  assert.equal(parsePrice("a ₹50-60k phone"), 60000);
+  assert.equal(parsePrice("a phone in 2027"), null);
+  assert.equal(parsePrice("a 200 l fridge"), null);
 });
 test("advisor admits what it can't answer", () => {
   for (const q of ["What is the weather in Paris?", "Write me a poem", "hello", "Who is the PM?"]) {
@@ -64,7 +72,28 @@ test("advisor routes typed questions sensibly", () => {
   assert.match(advisorReply("should i buy a 5 lakh car", ctx).text, /No, not on EMI/);
   assert.match(advisorReply("I might miss my EMI", ctx).text, /before the due date/);
   assert.match(advisorReply("when do my EMIs end", ctx).text, /After June/);
-  assert.match(advisorReply("how do I save money", ctx).text, /₹10,200/);
+  assert.match(advisorReply("how do I save money", ctx).text, /January[\s\S]*₹22,100[\s\S]*₹450/);
+});
+test("not being able to pay gets the lender advice, not a shopping answer", () => {
+  for (const q of [
+    "I can't pay my EMI", "I can’t pay my EMI", "What if I can’t pay an EMI?", "I cannot pay this month",
+    "I can't afford my EMI", "I can’t afford my iPhone EMI", "can't afford to pay my loan", "I can't afford my ₹23,800 EMI",
+  ]) {
+    assert.match(advisorReply(q, ctx).text, /Contact the lender/, q);
+  }
+  for (const q of ["I can't afford a new phone", "Can I afford a phone on EMI?", "Can I afford the EMI on a ₹40,000 phone?"]) {
+    assert.match(advisorReply(q, ctx).text, /over 6 months/, q);
+  }
+});
+test("a price it can't read is never swapped for ₹50,000", () => {
+  assert.match(advisorReply("Can I buy a 2 crore house", ctx).text, /No, not on EMI[\s\S]*₹2,00,00,000/);
+  assert.match(advisorReply("Can I buy ₹800 headphones", ctx).text, /₹800 over 6 months/);
+  assert.match(advisorReply("Can I afford a phone in 2027", ctx).text, /What does it cost/);
+  assert.match(advisorReply("Can I afford a laptop?", ctx).text, /₹50,000 as an example/);
+});
+test("savings are never promised on money already spent", () => {
+  assert.match(advisorReply(Q.gap, ctx).text, /start with January/);
+  assert.match(advisorReply(Q.eating, ctx).text, /in January would save ₹9,250/);
 });
 test("every suggested question has a real answer", () => {
   const seen = new Set();

@@ -34,7 +34,7 @@ export function TrendsTab() {
           Over budget in {monthsOver} of the last {MONTHLY_TREND.length} months
         </p>
         <p className="font-body text-[13px] text-white/70 mt-1">
-          Halving eating out would bring this month to {formatINR(afterCut)}
+          Halving eating out would bring {monthName(today, 1)} to {formatINR(afterCut)}
           {afterCut <= totalBudget ? `, under your ${formatINR(totalBudget)} budget.` : "."}
         </p>
         <Link

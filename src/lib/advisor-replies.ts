@@ -31,6 +31,9 @@ const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 const shortfall = (c: AdvisorContext) => c.spending + (c.schedule[0] ?? 0) - c.income;
 
+/** Next month's gap if spending stays the same. This month's money is already spent. */
+const nextShortfall = (c: AdvisorContext) => c.spending + (c.schedule[1] ?? 0) - c.income;
+
 /** First month whose EMIs are at their lowest level. */
 const easierMonth = (c: AdvisorContext) => c.schedule.indexOf(Math.min(...c.schedule));
 
@@ -39,6 +42,21 @@ export function greeting(c: AdvisorContext): AIResponse {
     text: `Hi! In ${monthName(c.today, 0)} you're **${inr(shortfall(c))} short**: ${inr(c.income)} comes in, and ${inr(c.spending + c.schedule[0])} goes out on spending and EMIs.\n\nIt gets easier in **${monthName(c.today, easierMonth(c))}**. What would help most?`,
     actions: [Q.gap, Q.free, Q.phone],
   };
+}
+
+const EXAMPLE_PRICE = 50_000;
+
+function buyReply(c: AdvisorContext, input: string): AIResponse {
+  const price = parsePrice(input);
+  if (price !== null) return affordReply(c, price);
+  if (/\d/.test(input)) {
+    return {
+      text: "**What does it cost?** I couldn't find a price in that.\n\nAsk again with the amount, such as \"Can I afford a ₹30,000 phone?\"",
+      actions: [OPEN_CHECKER, Q.gap, Q.free],
+    };
+  }
+  const reply = affordReply(c, EXAMPLE_PRICE);
+  return { ...reply, text: `${reply.text}\n\nI used ${inr(EXAMPLE_PRICE)} as an example. Ask again with the real price for a closer answer.` };
 }
 
 function affordReply(c: AdvisorContext, price: number): AIResponse {
@@ -70,9 +88,11 @@ function scripted(c: AdvisorContext): Record<string, AIResponse> {
   const short = shortfall(c);
   const half = c.eatingOut / 2;
   const easier = monthName(c.today, easierMonth(c));
+  const next = monthName(c.today, 1);
+  const nextShort = nextShortfall(c);
   return {
     [Q.gap]: {
-      text: `Two changes cut it from ${inr(short)} to **${inr(short - c.shopping - half)}**:\n\n• **Pause shopping** this month: ${inr(c.shopping)}\n• **Halve eating out:** ${inr(half)}\n\nThat doesn't close it fully. If you might miss a due date, call the lender before it, not after.`,
+      text: `This month's spending has already happened, so **start with ${next}**. If you spend the same again, you'll be ${inr(nextShort)} short. Two changes cut that to **${inr(Math.max(0, nextShort - c.shopping - half))}**:\n\n• **Pause shopping:** saves ${inr(c.shopping)}\n• **Halve eating out:** saves ${inr(half)}\n\nFor this month's ${inr(short)} gap, if you might miss a due date, call the lender before it, not after.`,
       actions: [Q.eating, Q.subs, Q.late],
     },
     [Q.free]: {
@@ -92,25 +112,44 @@ function scripted(c: AdvisorContext): Record<string, AIResponse> {
       actions: [Q.gap, Q.free, Q.early],
     },
     [Q.eating]: {
-      text: `You've spent **${inr(c.eatingOut)}** on restaurants, up ${inr(c.eatingOut - c.eatingOutPrev)} from last month. Halving it saves ${inr(half)}.\n\n• **Pick your days:** order in only on weekends\n• **Set a weekly limit:** about ${inr(half / 4)}\n• **Keep one easy meal at home** for tired evenings`,
+      text: `You've spent **${inr(c.eatingOut)}** on restaurants, up ${inr(c.eatingOut - c.eatingOutPrev)} from last month. Halving it in ${next} would save ${inr(half)}.\n\n• **Pick your days:** order in only on weekends\n• **Set a weekly limit:** about ${inr(half / 4)}\n• **Keep one easy meal at home** for tired evenings`,
       actions: [Q.gap, Q.subs, Q.free],
     },
   };
 }
 
-/** Pulls a price out of text such as "₹40,000", "40k" or "1.5 lakh". */
+const UNITS: Record<string, number> = { k: 1e3, thousand: 1e3, l: 1e5, lac: 1e5, lakh: 1e5, cr: 1e7, crore: 1e7 };
+const PRICE =
+  /(?<![a-z\d.,])(₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakhs?|lacs?|l|crores?|cr)?(?![a-z\d])\s*(rupees?|rs)?/gi;
+
+/**
+ * Pulls a price out of text such as "₹800", "40k", "1.5 lakh" or "2 crore".
+ * A bare number only counts from 1,000 up, and never when it looks like a year.
+ */
 export function parsePrice(text: string): number | null {
-  for (const m of text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|l)?(?![a-z\d])/gi)) {
-    const unit = (m[2] ?? "").toLowerCase();
-    const value = Number(m[1].replace(/,/g, "")) * (unit === "k" ? 1_000 : unit.startsWith("l") ? 100_000 : 1);
-    if (value >= 1_000 && value <= 10_000_000) return value;
+  for (const m of text.matchAll(PRICE)) {
+    const [, currency, digits, unitText = "", rupees] = m;
+    const unit = unitText.toLowerCase().replace(/s$/, "");
+    const amount = Number(digits.replace(/,/g, ""));
+    const marked = Boolean(currency || unit || rupees);
+    const startsRange = !unit && /^\s*(-|–|to)\s*\d/i.test(text.slice(m.index + m[0].length));
+    const isLitres = unit === "l" && amount >= 100;
+    if (startsRange || isLitres) continue;
+    if (!marked && (amount < 1_000 || /^20\d\d$/.test(digits))) continue;
+    const value = amount * (UNITS[unit] ?? 1);
+    if (value > 0 && value <= 1e10) return value;
   }
   return null;
 }
 
+/** "I can't pay", or not affording an EMI or loan the user already has. Not a question about buying. */
+const CANT_PAY = /\b(can'?t|cannot|can not|unable to)\s+(\w+\s+)?pay\b/i;
+const CANT_AFFORD_DUES =
+  /\bafford\s+(to\s+(pay|make)\s+)?((my|our|the|this|these|next|all)\s+([\w'₹,.]+\s+){0,3})?(emis?|loans?|(re)?payments?|instal?lments?|dues?|debts?)\b(?!\s+(on|for|of)\s+(an?\b|₹|\d))/i;
+
 // Checked in order, so the more specific questions come first.
 const KEYWORDS: [RegExp, string][] = [
-  [/\b(can'?t pay|cannot pay|miss(ed)?|late|overdue|default)\b/i, Q.late],
+  [/\b(miss(ed)?|late|overdue|default)\b/i, Q.late],
   [/\b(pay|paying|close|foreclose)\b.*\b(early|prepay)\b|\bprepay/i, Q.early],
   [/\b(debt[- ]?free|debts?|emis?|loans?|bnpl|instal?ments?)\b/i, Q.free],
   [/\b(subscriptions?|netflix|spotify|xbox|the ken)\b/i, Q.subs],
@@ -118,10 +157,12 @@ const KEYWORDS: [RegExp, string][] = [
   [/\b(sav(e|ing|ings)|budget|gap|short|overspend(ing)?|spend(ing)?|money)\b/i, Q.gap],
 ];
 
-export function advisorReply(input: string, c: AdvisorContext): AIResponse {
+export function advisorReply(text: string, c: AdvisorContext): AIResponse {
+  const input = text.replace(/[‘’]/g, "'"); // phone keyboards type curly apostrophes
   const replies = scripted(c);
   if (replies[input]) return replies[input];
-  if (/\b(afford|buy|buying|purchase)\b/i.test(input)) return affordReply(c, parsePrice(input) ?? 50_000);
+  if (CANT_PAY.test(input) || CANT_AFFORD_DUES.test(input)) return replies[Q.late];
+  if (/\b(afford|buy|buying|purchase)\b/i.test(input)) return buyReply(c, input);
   for (const [pattern, key] of KEYWORDS) {
     if (pattern.test(input)) return replies[key];
   }

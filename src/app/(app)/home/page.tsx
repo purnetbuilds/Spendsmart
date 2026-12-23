@@ -7,7 +7,7 @@ import { BorderBeam } from "@/components/ui/border-beam";
 import { useToday } from "@/hooks/use-today";
 import { totalBudget, totalSpent } from "@/lib/data/categories";
 import { PLANS } from "@/lib/data/plans";
-import { EASIER_MONTH, MAX_TRIM, SCHEDULE, SHORTFALL, TOTAL_EMI } from "@/lib/data/summary";
+import { EASIER_MONTH, MAX_TRIM, NEXT_SHORTFALL, SCHEDULE, SHORTFALL, TOTAL_EMI } from "@/lib/data/summary";
 import { USER } from "@/lib/data/user";
 import { formatINR } from "@/lib/utils/format";
 import { daysLeftInMonth, daysUntil, monthName, planNow } from "@/lib/utils/money";
@@ -59,7 +59,8 @@ export default function HomePage() {
           Pause shopping, halve eating out
         </h2>
         <p className="font-body text-[13px] text-white/70 mt-1">
-          Cuts this month&apos;s gap from {formatINR(SHORTFALL)} to {formatINR(SHORTFALL - MAX_TRIM)}.
+          Do both in {monthName(today, 1)} and that month&apos;s gap drops from {formatINR(NEXT_SHORTFALL)} to{" "}
+          {formatINR(Math.max(0, NEXT_SHORTFALL - MAX_TRIM))}.
         </p>
         <Link
           href="/advisor?ask=gap"

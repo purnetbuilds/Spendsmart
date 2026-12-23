@@ -13,6 +13,8 @@ export const SCHEDULE = emiSchedule(PLANS);
 export const TOTAL_EMI = SCHEDULE[0] ?? 0;
 /** Positive when more goes out than comes in. */
 export const SHORTFALL = totalSpent + TOTAL_EMI - USER.income;
+/** Next month's gap if spending stays the same. Cuts are measured against this, as this month is already spent. */
+export const NEXT_SHORTFALL = totalSpent + (SCHEDULE[1] ?? 0) - USER.income;
 
 export const PAUSE_SHOPPING = shoppingCat.amount;
 export const HALVE_EATING_OUT = eatingOutCat.amount / 2;
