@@ -1,5 +1,3 @@
-import type { ComponentType } from "react";
-
 export interface User {
   name: string;
   creditScore: number;
@@ -12,8 +10,6 @@ export interface User {
 export interface Category {
   id: string;
   label: string;
-  icon: ComponentType<{ size?: number; color?: string }>;
-  color: string;
   amount: number;
   budget: number;
   prev: number;
@@ -23,7 +19,6 @@ export interface Plan {
   id: number;
   product: string;
   merchant: string;
-  emoji: string;
   principal: number;
   tenure: number;
   monthlyEMI: number;
@@ -40,8 +35,6 @@ export interface Plan {
 export interface Subscription {
   id: number;
   name: string;
-  icon: ComponentType<{ size?: number; color?: string }>;
-  color: string;
   cost: number;
   used: number | null;
   unit: string;

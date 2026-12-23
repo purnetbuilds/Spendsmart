@@ -1,3 +1,4 @@
+import type { LedgerEntry } from "@/components/passbook/balance-ledger";
 import type { AdvisorContext } from "@/lib/advisor-replies";
 import { emiSchedule } from "@/lib/utils/money";
 import { CATS, totalBudget, totalSpent } from "./categories";
@@ -22,6 +23,21 @@ export const MAX_TRIM = PAUSE_SHOPPING + HALVE_EATING_OUT;
 
 /** First month whose EMIs are at their lowest level. */
 export const EASIER_MONTH = SCHEDULE.indexOf(Math.min(...SCHEDULE));
+
+/** This month in order: salary, the three biggest spends, the rest, then EMIs. */
+const biggest = [...CATS].sort((a, b) => b.amount - a.amount).slice(0, 3);
+export const MONTH_LEDGER: LedgerEntry[] = [
+  { label: "Salary in", amount: USER.income },
+  ...biggest.map((c) => ({ label: c.label, amount: -c.amount })),
+  { label: "Everything else", amount: biggest.reduce((sum, c) => sum + c.amount, 0) - totalSpent },
+  { label: "EMIs", amount: -TOTAL_EMI },
+];
+/** The same month in three rows. */
+export const SHORT_LEDGER: LedgerEntry[] = [
+  { label: "Salary in", amount: USER.income },
+  { label: "Spending", amount: -totalSpent },
+  { label: "EMIs", amount: -TOTAL_EMI },
+];
 
 export function advisorContext(today: Date): AdvisorContext {
   return {

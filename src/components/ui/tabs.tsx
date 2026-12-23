@@ -24,7 +24,7 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "flex w-full items-center justify-start",
+        "flex w-full items-center gap-6 px-5 bg-jacket border-b border-on-jacket/25",
         className
       )}
       {...props}
@@ -37,8 +37,8 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex items-center justify-center whitespace-nowrap",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pri-500 focus-visible:ring-offset-1",
+        "-mb-px pt-1 whitespace-nowrap border-b-3 border-transparent font-semibold text-on-jacket-mut",
+        "data-[active]:border-on-jacket data-[active]:text-on-jacket",
         "disabled:pointer-events-none disabled:opacity-50",
         className
       )}

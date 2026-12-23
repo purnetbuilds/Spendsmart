@@ -13,3 +13,11 @@ export function formatINR(amount: number): string {
 export function formatINRK(amount: number): string {
   return `₹${(amount / 1000).toFixed(1)}K`;
 }
+
+/**
+ * A ledger figure: no rupee sign, and a real minus.
+ * e.g. -31850 → "−31,850"
+ */
+export function formatPlain(amount: number): string {
+  return `${amount < 0 ? "−" : ""}${Math.abs(amount).toLocaleString("en-IN")}`;
+}

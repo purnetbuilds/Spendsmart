@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ChatInputProps {
   onSend: (text: string) => void;
@@ -28,35 +29,28 @@ export function ChatInput({ onSend, disabled = false }: ChatInputProps) {
   const isActive = value.trim().length > 0 && !disabled;
 
   return (
-    <div className="px-4 py-3 bg-n-950/95 backdrop-blur border-t border-white/[0.07]">
-      <div className="flex items-center gap-2">
-        <input
-          type="text"
-          aria-label="Ask the advisor"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={disabled ? "Waiting for response…" : "Ask about spending or EMIs…"}
-          disabled={disabled}
-          className="flex-1 rounded-full border border-white/[0.10] bg-white/[0.05] px-4 py-2.5 font-body text-[13px] text-white placeholder:text-white/60 outline-none focus:border-pri-400/40 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{ borderWidth: "1px" }}
-        />
-        <button
-          onClick={handleSend}
-          disabled={!isActive}
-          aria-label="Send"
-          className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-            isActive
-              ? "bg-gradient-to-br from-pri-400 to-pri-600"
-              : "bg-white/[0.08]"
-          }`}
-        >
-          <Send
-            size={15}
-            className={isActive ? "text-white" : "text-white/60"}
-          />
-        </button>
-      </div>
+    <div className="px-5 py-3 bg-ground border-t border-line flex items-center gap-2">
+      <input
+        type="text"
+        aria-label="Ask the advisor"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder={disabled ? "Waiting for the answer" : "Ask about spending or EMIs"}
+        disabled={disabled}
+        className="flex-1 min-w-0 h-12 px-3.5 pt-1 rounded-ui border-[1.5px] border-field bg-panel text-ink placeholder:text-mut disabled:cursor-not-allowed"
+      />
+      <button
+        onClick={handleSend}
+        disabled={!isActive}
+        aria-label="Send"
+        className={cn(
+          "size-12 rounded-ui flex items-center justify-center flex-shrink-0",
+          isActive ? "bg-action text-on-action" : "bg-soft text-mut"
+        )}
+      >
+        <ArrowUp size={22} />
+      </button>
     </div>
   );
 }

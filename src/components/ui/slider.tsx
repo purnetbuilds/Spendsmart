@@ -28,21 +28,21 @@ function Slider({
       thumbAlignment="edge"
       {...props}
     >
-      <SliderPrimitive.Control className="relative flex w-full h-5 touch-none items-center select-none data-disabled:opacity-50">
+      <SliderPrimitive.Control className="relative flex w-full h-11 touch-none items-center select-none data-disabled:opacity-50">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-n-200 select-none"
+          className="relative h-1 w-full grow overflow-hidden rounded-full bg-soft select-none"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
-            className="h-full bg-pri-500 select-none"
+            className="h-full bg-good-fill select-none"
           />
         </SliderPrimitive.Track>
         {Array.from({ length: _values.length }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            className="relative block size-4 shrink-0 rounded-full border-2 border-pri-500 bg-white shadow-sm ring-pri-200 transition-[box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden active:ring-4 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block size-6.5 shrink-0 rounded-full bg-good-fill has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-good disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>

@@ -14,6 +14,8 @@ export default function AdvisorPage() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
+      <h1 className="sr-only">Ask the advisor</h1>
+      <p className="bg-jacket px-5 pt-1 pb-4 text-on-jacket-mut">Scripted demo, using the sample data.</p>
       <MessageList messages={messagesWithHandlers} typing={typing} />
       <ChatInput onSend={handleSend} disabled={streaming || typing} />
     </div>

@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Star, Award, ShieldCheck } from "lucide-react";
-import { PlanCard } from "@/components/shared/plan-card";
+import { ChevronRight } from "lucide-react";
+import { Jacket } from "@/components/passbook/jacket";
+import { PlanRow } from "@/components/bnpl/plan-row";
 import { PLANS } from "@/lib/data/plans";
+import { SCHEDULE, TOTAL_EMI } from "@/lib/data/summary";
 import { USER } from "@/lib/data/user";
 import { useToday } from "@/hooks/use-today";
-import { planNow } from "@/lib/utils/money";
+import { formatINR } from "@/lib/utils/format";
+import { monthName, planNow } from "@/lib/utils/money";
 
-export function PlansTab() {
+export function PlansTab({ onOpenScore }: { onOpenScore: () => void }) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const today = useToday();
   if (!today) return null;
@@ -17,42 +20,14 @@ export function PlansTab() {
   const late = PLANS.reduce((sum, p) => sum + p.latePayments.length, 0);
 
   return (
-    <div>
-      {/* Stats row */}
-      <div className="grid grid-cols-2 gap-2 mb-3.5">
-        {/* Credit score */}
-        <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4">
-          <div className="flex items-center gap-1 mb-1.5">
-            <Star size={13} className="text-warn-400 fill-warn-400" />
-            <span className="font-body text-[11px] text-white/60 uppercase tracking-wider">Score</span>
-          </div>
-          <p className="font-display font-bold text-[22px] text-white leading-none">
-            {USER.creditScore}
-          </p>
-          <p className={`font-body text-[11px] mt-1 ${USER.scoreChange < 0 ? "text-ora-400" : "text-pri-400"}`}>
-            {USER.scoreChange < 0 ? "Down" : "Up"} {Math.abs(USER.scoreChange)} this month
-          </p>
-        </div>
+    <>
+      <Jacket lead="EMIs this month" title={formatINR(TOTAL_EMI)}>
+        <p>Your last payment is in {monthName(today, SCHEDULE.length - 1)}, if you don&apos;t add another.</p>
+      </Jacket>
 
-        {/* Payment record */}
-        <div className="rounded-xl border border-white/[0.07] bg-[#161616] p-4">
-          <div className="flex items-center gap-1 mb-1.5">
-            <Award size={13} className="text-pri-400" />
-            <span className="font-body text-[11px] text-white/60 uppercase tracking-wider">On time</span>
-          </div>
-          <p className="font-display font-bold text-[22px] text-white leading-none">
-            {made - late} of {made}
-          </p>
-          <p className={`font-body text-[11px] mt-1 ${late ? "text-ora-400" : "text-pri-400"}`}>
-            {late ? `${late} late ${late === 1 ? "payment" : "payments"}` : "No late payments"}
-          </p>
-        </div>
-      </div>
-
-      {/* Plan cards */}
-      <div className="mb-2">
+      <ul>
         {PLANS.map((p) => (
-          <PlanCard
+          <PlanRow
             key={p.id}
             plan={p}
             today={today}
@@ -60,20 +35,28 @@ export function PlansTab() {
             onToggle={() => setExpandedId(expandedId === p.id ? null : p.id)}
           />
         ))}
-      </div>
+      </ul>
 
-      {/* Ethical commitment banner */}
-      <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4 mt-2">
-        <div className="flex items-center gap-2 mb-1.5">
-          <ShieldCheck size={15} className="text-pri-400 flex-shrink-0" />
-          <span className="font-display font-semibold text-[13px] text-white/70">
-            Our commitment
+      <section className="px-5 pt-8 pb-7">
+        <h2 className="text-head font-bold mb-2">Your record</h2>
+        <div className="py-3 flex justify-between gap-3 border-t border-line">
+          <span>Paid on time</span>
+          <span className="font-bold">
+            {made - late} of {made}
           </span>
         </div>
-        <p className="font-body text-[12px] text-white/60 leading-relaxed">
-          Costs shown upfront. If a new EMI doesn&apos;t fit your month, we&apos;ll tell you.
+        <button onClick={onOpenScore} className="w-full py-3 flex items-center gap-2 text-left border-y border-line">
+          <span className="flex-1">Credit score</span>
+          <span className="text-note text-mut">
+            {USER.scoreChange < 0 ? "down" : "up"} {Math.abs(USER.scoreChange)} this month
+          </span>
+          <span className="font-bold">{USER.creditScore}</span>
+          <ChevronRight size={18} className="text-mut" />
+        </button>
+        <p className="mt-4 text-note text-mut">
+          We show costs upfront. If a new EMI doesn&apos;t fit your month, we&apos;ll tell you.
         </p>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }
