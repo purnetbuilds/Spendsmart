@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calcEMI, emiSchedule, monthName, daysLeftInMonth, planNow, daysUntil, purchaseVerdict } from "../src/lib/utils/money.ts";
+import { calcEMI, emiSchedule, monthName, daysLeftInMonth, planNow, daysUntil, purchaseVerdict, firstCoveredMonth } from "../src/lib/utils/money.ts";
 import { advisorReply, greeting, parsePrice, Q, OPEN_CHECKER } from "../src/lib/advisor-replies.ts";
 
 const plans = [
@@ -16,6 +16,11 @@ const ctx = { today, ...base, budget: 70500, shopping: 12400, eatingOut: 18500, 
 test("EMI path falls as plans finish", () => {
   assert.deepEqual(schedule, [41650, 31900, 31900, 8100, 8100, 8100, 8100]);
   assert.deepEqual(emiSchedule([]), []);
+});
+test("first month that isn't short", () => {
+  assert.equal(firstCoveredMonth({ income: 85000, spending: 75200, schedule }), 3);
+  assert.equal(firstCoveredMonth({ income: 200000, spending: 75200, schedule }), 0);
+  assert.equal(firstCoveredMonth({ income: 80000, spending: 75200, schedule }), -1);
 });
 test("verdict: wait until March for ₹50,000 over 6 months", () => {
   const emi = calcEMI(50000, 6);

@@ -17,6 +17,11 @@ export function emiSchedule(plans: Pick<Plan, "monthlyEMI" | "tenure" | "paid">[
   );
 }
 
+/** First month whose salary covers spending and EMIs, if spending stays the same. -1 if none does before the EMIs end. */
+export function firstCoveredMonth(input: { income: number; spending: number; schedule: number[] }): number {
+  return input.schedule.findIndex((emi) => input.spending + emi <= input.income);
+}
+
 /** Name of the month `offset` months from `today`. Uses the 1st, so the 31st never skips a month. */
 export function monthName(today: Date, offset: number, style: "long" | "short" = "long"): string {
   return new Date(today.getFullYear(), today.getMonth() + offset, 1).toLocaleString("en-IN", { month: style });

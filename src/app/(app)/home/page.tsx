@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { BalanceLedger } from "@/components/passbook/balance-ledger";
+import { EmiSteps } from "@/components/passbook/emi-steps";
 import { Jacket } from "@/components/passbook/jacket";
-import { MonthBars } from "@/components/passbook/month-bars";
 import { useToday } from "@/hooks/use-today";
+import { totalSpent } from "@/lib/data/categories";
 import { PLANS } from "@/lib/data/plans";
-import { EASIER_MONTH, MAX_TRIM, MONTH_LEDGER, NEXT_SHORTFALL, SCHEDULE, SHORTFALL } from "@/lib/data/summary";
+import {
+  COVERED_MONTH,
+  EASIER_MONTH,
+  MAX_TRIM,
+  MONTH_LEDGER,
+  NEXT_SHORTFALL,
+  SCHEDULE,
+  SHORTFALL,
+} from "@/lib/data/summary";
+import { USER } from "@/lib/data/user";
 import { formatINR } from "@/lib/utils/format";
 import { daysUntil, monthName, planNow } from "@/lib/utils/money";
-
-const dueIn = (days: number) => (days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`);
 
 export default function HomePage() {
   const today = useToday();
@@ -21,59 +29,87 @@ export default function HomePage() {
       <Jacket
         lead={SHORTFALL > 0 ? "You're short this month by" : "Left over this month"}
         title={formatINR(Math.abs(SHORTFALL))}
-      />
+      >
+        {/* Holds its height, so the page doesn't jump when the date arrives. */}
+        <div className="-mb-4 min-h-[49px] border-t border-on-jacket/25">{today && <NextPayment today={today} />}</div>
+      </Jacket>
       <BalanceLedger entries={MONTH_LEDGER} caption="This month's money, with what is left after each row" />
-      {today && <NextSteps today={today} />}
+      {today && (
+        <>
+          <NextStep month={monthName(today, 1)} />
+          <WhenItEases today={today} />
+        </>
+      )}
     </>
   );
 }
 
-function NextSteps({ today }: { today: Date }) {
-  const next = monthName(today, 1);
-  const nextDue = PLANS.flatMap((plan) => {
+function NextPayment({ today }: { today: Date }) {
+  const next = PLANS.flatMap((plan) => {
     const date = planNow(plan, today).nextDue;
     return date ? [{ plan, date }] : [];
   }).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
+  if (!next) return null;
+
+  const days = daysUntil(next.date, today);
+  const date = next.date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const when = days === 0 ? "today" : days === 1 ? "tomorrow" : `${date}, in ${days} days`;
 
   return (
-    <>
-      <section className="px-5 pt-7">
-        <h2 className="text-title font-bold text-balance">In {next}, pause shopping and halve eating out</h2>
-        <p className="mt-2 text-mut">
-          That takes {next}&apos;s gap from {formatINR(NEXT_SHORTFALL)} to{" "}
-          <strong className="text-ink">{formatINR(Math.max(0, NEXT_SHORTFALL - MAX_TRIM))}</strong>.
-        </p>
-        <Link href="/advisor?ask=gap" className="btn mt-4">
-          Show me how
-        </Link>
-      </section>
+    <Link href="/bnpl" className="min-h-12 pt-1 flex items-center justify-between gap-3 text-body text-on-jacket">
+      <span>
+        <strong>{formatINR(next.plan.monthlyEMI)}</strong> due {when}
+        <span className="sr-only"> for {next.plan.product}</span>
+      </span>
+      <ChevronRight size={18} className="flex-shrink-0 text-on-jacket-mut" />
+    </Link>
+  );
+}
 
-      <section className="px-5 pt-9">
-        <h2 className="text-head font-bold mb-3 text-balance">
-          EMIs drop in {monthName(today, EASIER_MONTH)}, end in {monthName(today, SCHEDULE.length - 1)}
-        </h2>
-        <MonthBars
-          label="EMIs month by month"
-          rows={SCHEDULE.map((amount, i) => ({ month: monthName(today, i, "short"), amount, over: i < EASIER_MONTH }))}
-        />
-        <p className="mt-3 text-note text-mut">If you don&apos;t add a new one.</p>
-      </section>
+function NextStep({ month }: { month: string }) {
+  return (
+    <section className="px-5 pt-7">
+      <h2 className="text-title font-bold text-balance">In {month}, pause shopping and halve eating out</h2>
+      <dl className="mt-3 flex gap-8">
+        <div>
+          <dt className="text-note text-mut">Gap if nothing changes</dt>
+          <dd className="h-9 flex items-end text-head font-semibold text-mut">{formatINR(NEXT_SHORTFALL)}</dd>
+        </div>
+        <div>
+          <dt className="text-note text-mut">If you do both</dt>
+          <dd className="h-9 flex items-end text-[34px] leading-none font-bold">
+            {formatINR(Math.max(0, NEXT_SHORTFALL - MAX_TRIM))}
+          </dd>
+        </div>
+      </dl>
+      <Link href="/advisor?ask=gap" className="btn mt-4">
+        Show me how
+      </Link>
+    </section>
+  );
+}
 
-      {nextDue && (
-        <Link href="/bnpl" className="mx-5 mt-7 mb-7 py-3 flex items-center gap-3 border-y border-line">
-          <span className="flex-1 min-w-0">
-            <span className="block font-bold">
-              {nextDue.plan.product} EMI
-            </span>
-            <span className="block text-note text-mut">
-              Due {nextDue.date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })},{" "}
-              {dueIn(daysUntil(nextDue.date, today))}
-            </span>
-          </span>
-          <span className="font-bold">{formatINR(nextDue.plan.monthlyEMI)}</span>
-          <ChevronRight size={18} className="text-mut" />
-        </Link>
-      )}
-    </>
+function WhenItEases({ today }: { today: Date }) {
+  const end = monthName(today, SCHEDULE.length - 1);
+
+  return (
+    <section className="px-5 pt-9 pb-7">
+      <h2 className="text-title font-bold text-balance">
+        {COVERED_MONTH > 0
+          ? `From ${monthName(today, COVERED_MONTH)}, you stop running short`
+          : `EMIs drop in ${monthName(today, EASIER_MONTH)}`}
+      </h2>
+      <p className="mt-2 text-mut text-pretty">
+        EMIs drop to {formatINR(SCHEDULE[EASIER_MONTH])} a month, then end in {end}.
+      </p>
+      <EmiSteps
+        steps={SCHEDULE.map((amount, i) => ({
+          month: monthName(today, i, "short"),
+          amount,
+          short: totalSpent + amount > USER.income,
+        }))}
+      />
+      <p className="mt-4 text-note text-mut">If you spend the same and don&apos;t add a new EMI.</p>
+    </section>
   );
 }
