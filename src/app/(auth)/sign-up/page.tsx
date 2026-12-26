@@ -58,7 +58,7 @@ export default function SignUpPage() {
         title="Check your email"
         intro={
           <>
-            We sent a code to <strong className="text-on-jacket break-words">{email}</strong>.
+            We sent a code to <strong className="break-words">{email}</strong>.
           </>
         }
         onBack={() => setStep("form")}
@@ -86,7 +86,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <AuthPage title="Create account" intro="See where your money goes, and when it gets easier." onBack={() => router.back()}>
+    <AuthPage title="Create account" intro="This is a demo with sample data, so any details will do." onBack={() => router.back()}>
       <GoogleButton />
       <form onSubmit={handleFormSubmit} className="flex flex-col gap-4">
         <Field label="Full name" type="text" autoComplete="name" value={name} onChange={setName} />

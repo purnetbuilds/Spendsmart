@@ -34,13 +34,6 @@ export const MONTH_LEDGER: LedgerEntry[] = [
   { label: "Everything else", amount: biggest.reduce((sum, c) => sum + c.amount, 0) - totalSpent, href: "/spend" },
   { label: "EMIs", amount: -TOTAL_EMI, href: "/bnpl" },
 ];
-/** The same month in three rows. */
-export const SHORT_LEDGER: LedgerEntry[] = [
-  { label: "Salary in", amount: USER.income },
-  { label: "Spending", amount: -totalSpent },
-  { label: "EMIs", amount: -TOTAL_EMI },
-];
-
 export function advisorContext(today: Date): AdvisorContext {
   return {
     today,

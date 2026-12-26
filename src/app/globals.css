@@ -27,6 +27,10 @@
   --over: #A93E09;
   --over-fill: #B4430B;
   --over-tint: #F8E4D8;
+  /* Outside the app only: welcome, sign in and sign up. */
+  --front: #3CC79A;
+  --on-front: #06281E;
+  --front-mark: #06281E;
 }
 
 .dark {
@@ -47,6 +51,9 @@
   --over: #FF9A5C;
   --over-fill: #E0773A;
   --over-tint: #38231A;
+  --front: #07231A;
+  --on-front: #EDF3EF;
+  --front-mark: #3CC79A;
 }
 
 @theme inline {
@@ -69,6 +76,9 @@
   --color-over: var(--over);
   --color-over-fill: var(--over-fill);
   --color-over-tint: var(--over-tint);
+  --color-front: var(--front);
+  --color-on-front: var(--on-front);
+  --color-front-mark: var(--front-mark);
 
   /* The names the shadcn button and sheet expect. */
   --color-background: var(--ground);
@@ -149,6 +159,16 @@
   box-shadow: inset 0 0 0 1.5px var(--field);
 }
 
+@utility btn-front {
+  background: var(--front-mark);
+  color: var(--front);
+}
+@utility btn-front-line {
+  background: transparent;
+  color: var(--on-front);
+  box-shadow: inset 0 0 0 2px var(--on-front);
+}
+
 @layer base {
   * { @apply border-line; }
   html { @apply font-sans; }
@@ -156,6 +176,7 @@
   button, [role="button"] { min-height: 44px; cursor: pointer; }
   :focus-visible { outline: 3px solid var(--good); outline-offset: 2px; }
   .bg-jacket :focus-visible { outline-color: var(--on-jacket); }
+  .bg-front :focus-visible { outline-color: var(--on-front); }
 }
 
 @layer components {
@@ -167,6 +188,12 @@
   .ledger thead th { padding-top: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); color: var(--mut); font-size: 14px; }
   .ledger .is-short { background: var(--over-tint); }
 }
+
+/* Each stroke of the welcome screen's ₹ draws in turn. */
+.draw { stroke-dasharray: 1; animation: draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+.draw-2 { animation-delay: 0.12s; }
+.draw-3 { animation-delay: 0.45s; animation-duration: 0.9s; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
 
 .d1 { animation-delay: 0.15s; }
 .d2 { animation-delay: 0.3s; }
